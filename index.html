@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>نظام مؤشرات رضا المرضى</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   PALANTIR / BLOOMBERG DARK PROFESSIONAL
+   Deep Navy Base · Electric Blue Accent
+═══════════════════════════════════════════ */
+:root{
+  --bg:#080D17;--bg2:#0D1320;--card:#111927;--card2:#162035;
+  --brd:rgba(255,255,255,.08);--brd2:rgba(255,255,255,.14);
+  --txt:#D8E2F0;--sub:#6A7F9E;--mut:#3D4F66;
+  --blue:#3B82F6;--blue2:#2563EB;--bluebg:rgba(59,130,246,.12);
+  --emer:#10B981;--emer2:#059669;--emerbg:rgba(16,185,129,.1);
+  --amb:#F59E0B;--amb2:#D97706;--ambbg:rgba(245,158,11,.1);
+  --rose:#EF4444;--rose2:#DC2626;--rosebg:rgba(239,68,68,.1);
+  --teal:#14B8A6;--teal2:#0D9488;--tealbg:rgba(20,184,166,.1);--tealbrd:rgba(20,184,166,.35);
+  --vio:#8B5CF6;--viobg:rgba(139,92,246,.1);
+  --dk:#3B82F6;--dn:#10B981;--db:#8B5CF6;--dj:#F59E0B;
+  --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);direction:rtl;min-height:100vh;font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--mut);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--sub)}
+
+/* ── HDR ── */
+.hdr{background:linear-gradient(90deg,#060B14 0%,#0A1220 50%,#060B14 100%);border-bottom:1px solid var(--brd2);padding:.85rem 1.6rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:500;box-shadow:0 1px 20px rgba(0,0,0,.6)}
+.hdr-l{display:flex;align-items:center;gap:13px}
+.hdr-ico{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--blue2),var(--vio));display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;box-shadow:0 4px 12px rgba(59,130,246,.4)}
+.hdr-tinp{font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;color:var(--txt);background:transparent;border:none;border-bottom:1px dashed rgba(255,255,255,.2);outline:none;min-width:280px;padding-bottom:1px}
+.hdr-tinp:focus{background:rgba(255,255,255,.05);border-radius:4px;padding:2px 7px;border-bottom:1px solid var(--blue)}
+.hdr-sub{font-size:10px;color:var(--mut);margin-top:2px;letter-spacing:.03em}
+.hdr-r{display:flex;gap:9px;align-items:center}
+.hdr-pill{background:rgba(255,255,255,.05);border:1px solid var(--brd2);border-radius:9px;padding:5px 13px;text-align:center}
+.hdr-pv{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--txt);line-height:1}
+.hdr-pl{font-size:9px;color:var(--sub);margin-top:1px;letter-spacing:.03em}
+.live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sub)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--emer);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── TABS ── */
+.tabs{background:var(--bg2);border-bottom:1px solid var(--brd);padding:0 1.6rem;display:flex;overflow-x:auto;position:sticky;top:58px;z-index:400}
+.tabs::-webkit-scrollbar{height:0}
+.tb{padding:11px 16px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;color:var(--mut);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-1px;transition:color .15s}
+.tb:hover{color:var(--sub)}.tb.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* ── PANELS — KEY FIX: no inline style, CSS-only toggle ── */
+.pnl{display:none;padding:1.4rem;max-width:1400px;margin:0 auto}
+.pnl.on{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ct{font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.85rem;display:flex;align-items:center;gap:6px}
+.ct::before{content:'';width:2px;height:12px;background:var(--blue);border-radius:2px}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;padding:6px 14px;border-radius:7px;cursor:pointer;border:1px solid var(--brd2);background:var(--card2);color:var(--txt);transition:all .15s}
+.btn:hover{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.btnp{background:var(--blue2);border-color:var(--blue);color:#fff}.btnp:hover{background:var(--blue)}
+.btns{padding:4px 10px;font-size:11px;border-radius:6px}
+.btnd{background:var(--rosebg);border-color:var(--rose2);color:var(--rose)}.btnd:hover{background:var(--rose2);color:#fff}
+.inp{font-family:'Cairo',sans-serif;font-size:12px;background:var(--card2);border:1px solid var(--brd2);color:var(--txt);border-radius:7px;padding:6px 10px;outline:none;transition:border .15s}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+select.inp option{background:var(--card2);color:var(--txt)}
+
+/* ── STRIP ── */
+.strip{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.sl{font-size:11px;color:var(--sub);font-weight:600;white-space:nowrap}
+
+/* ── GUIDE ── */
+.guide{background:var(--tealbg);border:1.5px solid var(--tealbrd);border-radius:14px;padding:2rem 1.5rem;text-align:center;max-width:560px;margin:3rem auto}
+.guide-h{font-size:17px;font-weight:700;color:var(--teal);margin:.5rem 0 .3rem}
+.guide-p{font-size:12.5px;color:rgba(20,184,166,.8);margin-bottom:1.2rem;line-height:1.7}
+.guide-steps{display:flex;flex-direction:column;gap:7px;text-align:right;margin-bottom:.75rem}
+.gs{display:flex;align-items:flex-start;gap:9px;background:rgba(255,255,255,.04);border:1px solid var(--tealbrd);border-radius:9px;padding:.6rem .9rem;font-size:12.5px;color:rgba(20,184,166,.9)}
+.gs-n{width:22px;height:22px;border-radius:50%;background:var(--teal);color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.guide-note{font-size:11px;color:rgba(20,184,166,.7);background:rgba(20,184,166,.06);border-radius:7px;padding:.5rem .85rem;line-height:1.6}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.2rem}
+.stat{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:.9rem 1rem;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.stat-v{font-size:27px;font-weight:900;font-family:var(--mono);line-height:1;margin-bottom:4px}
+.stat-l{font-size:11px;color:var(--sub);line-height:1.4}
+.stat-s{font-size:10px;margin-top:3px;font-weight:600}
+
+/* ── ALERTS ── */
+.alerts{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.al{display:flex;align-items:center;gap:7px;padding:.5rem .9rem;border-radius:8px;font-size:12px;font-weight:600;flex:1;min-width:160px}
+.al-g{background:var(--emerbg);border:1px solid rgba(16,185,129,.25);color:var(--emer)}
+.al-a{background:var(--ambbg);border:1px solid rgba(245,158,11,.25);color:var(--amb)}
+.al-r{background:var(--rosebg);border:1px solid rgba(239,68,68,.25);color:var(--rose)}
+.al-b{background:var(--bluebg);border:1px solid rgba(59,130,246,.25);color:var(--blue)}
+
+/* ── TRAFFIC LIGHT KPI CARDS ── */
+.tlgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:1.2rem}
+.tlc{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:.85rem 1rem;overflow:hidden;transition:box-shadow .15s;position:relative}
+.tlc:hover{box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.tlc-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:11px 11px 0 0}
+.tlc-ico{font-size:18px;margin-bottom:4px}
+.tlc-kpi{font-size:9px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.tlc-name{font-size:11px;color:var(--sub);margin-bottom:6px;line-height:1.4}
+.tlc-val{font-size:25px;font-weight:900;font-family:var(--mono);line-height:1;margin-bottom:5px}
+.tlc-prog{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.tlc-fill{height:100%;border-radius:2px;transition:width .7s ease}
+.tlc-foot{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.tlc-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px}
+.tlc-gap{font-size:9px;font-weight:700}
+.tlc-action{margin-top:5px;padding:.35rem .6rem;border-radius:5px;font-size:9.5px;font-weight:600;display:flex;align-items:center;gap:4px;line-height:1.4}
+
+/* ── CHARTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.2rem}
+.g3{display:grid;grid-template-columns:2.2fr 1fr;gap:12px;margin-bottom:1.2rem}
+.side{display:flex;flex-direction:column;gap:12px}
+
+/* ── DEPT RANK ── */
+.drank{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.2rem}
+.dr{background:var(--card);border:1px solid var(--brd);border-radius:11px;overflow:hidden;transition:all .15s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dr:hover{box-shadow:0 6px 22px rgba(0,0,0,.5);transform:translateY(-2px)}
+.dr-top{padding:.85rem 1rem;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:flex-start}
+.dr-score{font-size:25px;font-weight:900;font-family:var(--mono);line-height:1}
+.dr-bars{padding:.7rem 1rem}
+.dr-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.dr-lbl{width:70px;font-size:9.5px;color:var(--sub);flex-shrink:0;text-align:right;line-height:1.3}
+.dr-track{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.dr-fill{height:100%;border-radius:2px}
+.dr-pct{width:36px;font-size:9.5px;font-family:var(--mono);font-weight:600;text-align:left}
+
+/* ── HEATMAP ── */
+.htbl{width:100%;border-collapse:separate;border-spacing:3px;font-size:11px}
+.htbl th{padding:6px 9px;background:var(--card2);color:var(--sub);font-size:10px;font-weight:700;text-align:center;border-radius:5px}
+.htbl th:first-child{text-align:right}
+.htbl td{padding:5px 8px;text-align:center;border-radius:5px;font-family:var(--mono);font-size:11.5px;font-weight:600}
+.htbl td:first-child{text-align:right;font-family:'Cairo',sans-serif;font-size:11px;color:var(--sub);font-weight:600;background:var(--card2)}
+
+/* ── KPI CARDS ── */
+.kpigrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpc{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .15s}
+.kpc:hover{box-shadow:0 6px 22px rgba(0,0,0,.5);transform:translateY(-2px)}
+.kpc-stripe{height:3px}
+.kpc-body{padding:1.1rem 1.3rem}
+.kpc-row1{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px}
+.kpc-kpiname{font-size:9px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.kpc-dim{font-size:13px;font-weight:700;color:var(--txt);margin-top:2px}
+.kpc-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+.kpc-nb{background:var(--card2);border:1px solid var(--brd);border-radius:8px;padding:.55rem .7rem;text-align:center}
+.kpc-nv{font-size:17px;font-weight:900;font-family:var(--mono);line-height:1}
+.kpc-nl{font-size:9px;color:var(--sub);margin-top:2px;line-height:1.3}
+.kpc-depts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.kpc-d{background:var(--card2);border:1px solid var(--brd);border-radius:7px;padding:5px;text-align:center}
+.kpc-dl{font-size:8px;color:var(--mut);margin-bottom:2px}
+.kpc-dv{font-size:12.5px;font-weight:700;font-family:var(--mono)}
+.kpc-foot{padding:.5rem 1.3rem;background:var(--card2);border-top:1px solid var(--brd);font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.kpc-action{margin:0 1.3rem .85rem;padding:.5rem .75rem;border-radius:7px;font-size:10.5px;font-weight:600;display:flex;align-items:center;gap:5px}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#0A122B 0%,#0F1E3D 55%,#091225 100%);border:1px solid rgba(59,130,246,.2);border-radius:14px;padding:1.75rem;margin-bottom:1.2rem;box-shadow:0 4px 24px rgba(0,0,0,.6)}
+.hero-circle{width:100px;height:100px;border-radius:50%;border:2px solid rgba(59,130,246,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(59,130,246,.08);backdrop-filter:blur(4px);flex-shrink:0}
+.hero-sv{font-size:26px;font-weight:900;font-family:var(--mono);color:var(--txt);line-height:1}
+.hero-sl{font-size:9px;color:var(--sub);margin-top:2px}
+.hero-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:1.2rem}
+.hero-k{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:.7rem;text-align:center}
+.hero-kv{font-size:19px;font-weight:900;font-family:var(--mono);color:var(--txt);line-height:1;margin-bottom:3px}
+.hero-kl{font-size:9px;color:var(--sub);line-height:1.4}
+.insight{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:9px;padding:.85rem 1rem;margin-top:.9rem}
+.insight-t{font-size:11px;font-weight:700;color:var(--amb);margin-bottom:.4rem}
+.insight-i{font-size:11.5px;color:rgba(216,226,240,.75);display:flex;align-items:flex-start;gap:5px;margin-bottom:3px;line-height:1.5}
+
+/* ── RC CHARTS ── */
+.rc-tool{display:flex;gap:8px;margin-bottom:1rem;align-items:center;flex-wrap:wrap}
+.ctt{display:flex;border:1px solid var(--brd2);border-radius:7px;overflow:hidden}
+.cttb{font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;padding:5px 15px;background:none;border:none;cursor:pointer;color:var(--sub);transition:all .15s}
+.cttb.on{background:var(--blue2);color:#fff}
+.rcgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rcc{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:.9rem;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.rcc-t{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:.7rem}
+.rc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+.rcs{background:var(--card2);border:1px solid var(--brd);border-radius:7px;padding:5px 6px;text-align:center}
+.rcv{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--txt)}.rcl{font-size:8.5px;color:var(--mut);margin-top:1px}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.9rem}
+.chip{font-size:11.5px;font-weight:700;padding:5px 13px;border-radius:16px;cursor:pointer;border:1px solid var(--brd);background:var(--card2);color:var(--sub);transition:all .15s}
+.chip:hover{background:var(--card)}
+
+/* ── ENTRY ── */
+.delayout{display:grid;grid-template-columns:240px 1fr;gap:12px;align-items:start}
+.mlist{display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 200px);overflow-y:auto}
+.mi{padding:.6rem .9rem;border-radius:9px;border:1px solid var(--brd);background:var(--card2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:space-between;transition:all .15s;color:var(--txt)}
+.mi:hover{border-color:var(--blue);background:var(--bluebg)}.mi.on{border-color:var(--blue);background:var(--bluebg);color:var(--blue);font-weight:700}
+.mi-del{font-size:10px;color:var(--mut);background:none;border:none;cursor:pointer;opacity:0;padding:0 4px}
+.mi:hover .mi-del{opacity:1}.mi .mi-del:hover{color:var(--rose)}
+.farea{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.fhdr{padding:.8rem 1.2rem;background:var(--card2);border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.fscr{max-height:calc(100vh - 230px);overflow-y:auto;padding:.9rem}
+.fsec{border:1px solid var(--brd);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.fstitle{padding:.6rem 1rem;background:var(--card2);border-bottom:1px solid var(--brd);font-size:11.5px;font-weight:700;color:var(--sub)}
+.dtbl{width:100%;border-collapse:collapse;font-size:11px}
+.dtbl th{padding:6px 8px;background:var(--card2);color:var(--sub);font-size:10px;font-weight:700;text-align:center;border-bottom:1px solid var(--brd)}
+.dtbl th:first-child{text-align:right}
+.dtbl td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.03);text-align:center}
+.dtbl td:first-child{text-align:right;color:var(--sub);font-size:11px;padding-right:10px}
+.di{width:52px;font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--brd2);color:var(--txt);border-radius:5px;padding:3px 4px;text-align:center}
+.di:focus{border-color:var(--blue);outline:none;background:var(--card2)}
+
+/* ── FILTER ── */
+.fp{background:var(--card);border:1px solid var(--brd);border-radius:10px;margin-bottom:1rem;overflow:hidden}
+.fpcontent{display:none;padding:.8rem 1rem;border-top:1px solid var(--brd)}
+.fpcontent.on{display:block}
+.fpchks{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 12px;margin-bottom:.5rem}
+.fc{display:flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;color:var(--sub)}
+.fc input{accent-color:var(--blue);width:13px;height:13px}
+
+/* ── COMP ── */
+.crow{display:flex;align-items:center;gap:10px;padding:.65rem 0;border-bottom:1px solid var(--brd)}
+.crow:last-child{border:none}
+.nps-big{font-size:52px;font-weight:900;font-family:var(--mono);line-height:1}
+
+/* ── BADGE ── */
+.badge{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:4px;display:inline-block}
+.bg{background:var(--emerbg);color:var(--emer)}.ba{background:var(--ambbg);color:var(--amb)}.bb{background:var(--bluebg);color:var(--blue)}.br{background:var(--rosebg);color:var(--rose)}
+
+@media(max-width:1100px){.tlgrid,.drank{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.stats,.g2,.g3,.delayout,.rcgrid,.kpigrid,.tlgrid,.drank{grid-template-columns:1fr}.pnl{padding:.85rem}}
+@media print{.hdr,.tabs,.no-print{display:none!important}body{background:#fff;color:#000}.pnl.on{padding:0}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="hdr-ico">🏥</div>
+    <div>
+      <input class="hdr-tinp" id="ttl" value="نظام مؤشرات رضا المرضى — مستشفى الباطنة">
+      <div class="hdr-sub">وزارة الدفاع · إدارة الخدمات الطبية · قسم العلاقات العامة</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="live"><span class="dot"></span>يحفظ تلقائياً</div>
+    <div class="hdr-pill"><div class="hdr-pv" id="hdrV">—</div><div class="hdr-pl">متوسط الرضا</div></div>
+    <div class="hdr-pill"><div class="hdr-pv" id="hdrM" style="font-size:13px">—</div><div class="hdr-pl">الشهر</div></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tb" onclick="go('exec',this)">🎯 لوحة القيادة</button>
+  <button class="tb on" onclick="go('monthly',this)">📊 الداشبورد الشهري</button>
+  <button class="tb" onclick="go('dept',this)">🔬 مقارنة الأقسام</button>
+  <button class="tb" onclick="go('comp',this)">😤 الشكاوى والجودة</button>
+  <button class="tb" onclick="go('kpi',this)">📋 كروت المؤشرات</button>
+  <button class="tb" onclick="go('trends',this)">📈 التحليل الزمني</button>
+  <button class="tb" onclick="go('entry',this)">✏️ إدخال البيانات</button>
+  <button class="tb" onclick="go('export',this)">📤 تصدير</button>
+</nav>
+
+<!-- NOTE: NO inline style="display:none" — CSS handles visibility -->
+<div id="tab-exec"    class="pnl"><div id="execW"></div></div>
+<div id="tab-monthly" class="pnl on">
+  <div class="strip">
+    <span class="sl">الشهر:</span>
+    <select class="inp" id="msel" onchange="rMonthly()" style="min-width:150px"></select>
+    <button class="btn btns" onclick="toggleFP()">⚙ فلتر المؤشرات</button>
+    <span id="fcnt" style="font-size:11px;color:var(--sub)"></span>
+  </div>
+  <div class="fp">
+    <div style="padding:.65rem 1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;font-weight:700;color:var(--sub)" onclick="toggleFP()"><span>اختر المؤشرات المراد عرضها</span><span id="fpArr">▼</span></div>
+    <div class="fpcontent" id="fpcon"><div class="fpchks" id="fpchk"></div><div style="display:flex;gap:6px"><button class="btn btns" onclick="sAll(true)">الكل</button><button class="btn btns" onclick="sAll(false)">إلغاء</button></div></div>
+  </div>
+  <div class="stats" id="mStats"><div class="stat"><div class="stat-v" style="color:var(--sub)">—</div><div class="stat-l">جاري التحميل...</div></div></div>
+  <div class="alerts" id="mAlerts"></div>
+  <div class="g3">
+    <div class="card"><div class="ct">مقاييس الأداء بالمقارنة بالهدف</div><div style="position:relative;height:290px"><canvas id="barC"></canvas></div></div>
+    <div class="side">
+      <div class="card"><div class="ct">توزيع الأداء</div><div style="position:relative;height:128px"><canvas id="donutC"></canvas></div></div>
+      <div class="card"><div class="ct">خريطة الأقسام</div><div style="position:relative;height:128px"><canvas id="radarC"></canvas></div></div>
+    </div>
+  </div>
+  <div class="ct" style="margin-bottom:.8rem">مؤشرات الأداء — مع إشارات اتخاذ القرار</div>
+  <div class="tlgrid" id="tlGrid"></div>
+</div>
+<div id="tab-dept" class="pnl">
+  <div class="strip"><span class="sl">الشهر:</span><select class="inp" id="dsel" onchange="rDept()" style="min-width:150px"></select></div>
+  <div class="chips" id="dchips"></div>
+  <div id="deptW"></div>
+</div>
+<div id="tab-comp" class="pnl">
+  <div class="strip"><span class="sl">الشهر:</span><select class="inp" id="csel" onchange="rComp()" style="min-width:150px"></select></div>
+  <div id="compW"></div>
+</div>
+<div id="tab-kpi" class="pnl">
+  <div class="strip">
+    <span class="sl">الشهر:</span><select class="inp" id="ksel" onchange="rKPI()" style="min-width:150px"></select>
+    <span class="sl">القسم:</span>
+    <select class="inp" id="kdept" onchange="rKPI()">
+      <option value="all">— الكل —</option><option value="ك">الكبد</option>
+      <option value="ع">الأعصاب</option><option value="ب">الباطنة</option><option value="ج">الجلدية</option>
+    </select>
+  </div>
+  <div class="kpigrid" id="kpiW"></div>
+</div>
+<div id="tab-trends" class="pnl">
+  <div class="rc-tool">
+    <span class="sl">المؤشر:</span>
+    <select class="inp" id="rsel" onchange="rRC()" style="min-width:200px"></select>
+    <div class="ctt">
+      <button class="cttb on" id="btnRun" onclick="setRC('run')">Run Chart</button>
+      <button class="cttb" id="btnCtrl" onclick="setRC('ctrl')">Control Chart</button>
+    </div>
+  </div>
+  <div class="rcgrid" id="rcW"></div>
+</div>
+<div id="tab-entry" class="pnl">
+  <div class="delayout">
+    <div>
+      <div class="ct" style="margin-bottom:.6rem">الأشهر</div>
+      <div style="display:flex;gap:5px;margin-bottom:8px">
+        <select class="inp" id="nmmo" style="flex:1">
+          <option value="1">يناير</option><option value="2">فبراير</option><option value="3" selected>مارس</option>
+          <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
+          <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
+          <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+        </select>
+        <input class="inp" type="number" id="nmyr" value="2026" style="width:72px">
+        <button class="btn btnp btns" onclick="addM()">+</button>
+      </div>
+      <div class="mlist" id="mlist"></div>
+    </div>
+    <div><div class="farea" id="farea"><div style="padding:3rem;text-align:center;color:var(--mut)"><div style="font-size:36px;margin-bottom:.5rem">📋</div>اختر شهراً</div></div></div>
+  </div>
+</div>
+<div id="tab-export" class="pnl">
+  <div class="g2">
+    <div class="card">
+      <div class="ct">تصدير</div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:1rem" id="expchk">
+        <label class="fc" style="padding:.6rem;border:1px solid var(--brd);border-radius:8px;font-size:12.5px"><input type="checkbox" checked> 🎯 لوحة القيادة</label>
+        <label class="fc" style="padding:.6rem;border:1px solid var(--brd);border-radius:8px;font-size:12.5px"><input type="checkbox" checked> 📊 الداشبورد الشهري</label>
+        <label class="fc" style="padding:.6rem;border:1px solid var(--brd);border-radius:8px;font-size:12.5px"><input type="checkbox"> 🔬 مقارنة الأقسام</label>
+        <label class="fc" style="padding:.6rem;border:1px solid var(--brd);border-radius:8px;font-size:12.5px"><input type="checkbox"> 📋 كروت المؤشرات</label>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn btnp" onclick="doPrint()">🖨 طباعة PDF</button>
+        <button class="btn btns" onclick="expJSON()">💾 JSON احتياطي</button>
+        <button class="btn btns" onclick="document.getElementById('impf').click()">📁 استيراد</button>
+        <input type="file" id="impf" accept=".json" style="display:none" onchange="impJSON(this)">
+      </div>
+    </div>
+    <div class="card"><div class="ct">تعليمات</div>
+      <div style="font-size:12px;color:var(--sub);line-height:2;background:var(--card2);border-radius:8px;padding:.85rem;border:1px solid var(--brd)">
+        1️⃣ اختر الأقسام للتصدير<br>2️⃣ اضغط "طباعة PDF"<br>3️⃣ اختر <strong style="color:var(--txt)">حفظ كـ PDF</strong><br>4️⃣ JSON يحفظ كل البيانات
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printW" style="display:none"></div>
+
+<script>
+/* ════════════════════════════════
+   CONFIG
+════════════════════════════════ */
+const MN=['','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DIMS=[
+  {id:0,name:'سرعة إجراءات الدخول',    kpi:'مؤشر كفاءة الاستقبال',   ico:'🚀',tgt:95},
+  {id:1,name:'الانتظار للحصول على الخدمة',kpi:'مؤشر زمن الاستجابة',    ico:'⏱',tgt:90},
+  {id:2,name:'معاملة ومهارة التمريض',   kpi:'مؤشر الرعاية التمريضية', ico:'💉',tgt:95},
+  {id:3,name:'كفاءة الطبيب الاستشاري', kpi:'مؤشر الكفاءة الطبية',    ico:'🩺',tgt:95},
+  {id:4,name:'صيانة الغرفة ونظامها',    kpi:'مؤشر البيئة العلاجية',   ico:'🏥',tgt:90},
+  {id:5,name:'نظافة الغرفة',            kpi:'مؤشر النظافة والمحيط',   ico:'✨',tgt:90},
+  {id:6,name:'جودة الطعام',             kpi:'مؤشر الخدمات الفندقية', ico:'🍽',tgt:85},
+  {id:7,name:'الانطباع العام',           kpi:'المؤشر المركب للرضا',    ico:'⭐',tgt:90},
+];
+const DEPTS=[
+  {k:'ك',name:'قسم الكبد',   hex:'#3B82F6',bg:'rgba(59,130,246,.1)'},
+  {k:'ع',name:'قسم الأعصاب',hex:'#10B981',bg:'rgba(16,185,129,.1)'},
+  {k:'ب',name:'قسم الباطنة',hex:'#8B5CF6',bg:'rgba(139,92,246,.1)'},
+  {k:'ج',name:'قسم الجلدية',hex:'#F59E0B',bg:'rgba(245,158,11,.1)'},
+];
+const CCATS=[
+  {k:'food',  l:'تغذية / طعام',    ico:'🍽'},
+  {k:'admin', l:'إدارية / تسجيل', ico:'📋'},
+  {k:'doctor',l:'أطباء',          ico:'🩺'},
+  {k:'nursing',l:'تمريض',         ico:'💉'},
+];
+
+/* ════ SEED DATA ════ */
+const SEED={
+  '2026-3':{mo:3,yr:2026,label:'مارس 2026',n:{ك:10,ع:10,ب:16,ج:8},
+    dims:{ك:[100,100,100,100,100,96,86,86],ع:[100,100,100,100,100,94,82,82],ب:[95,93.75,100,100,93.75,90,81.25,82.5],ج:[100,100,100,100,100,100,92.5,92.5]},
+    comp:{food:0,admin:0,doctor:0,nursing:0},res_n:null,res_d:null,cl_n:null,cl_d:null,rca_n:null,rca_d:null,nps_p:null,nps_d:null,nps_t:null},
+  '2026-4':{mo:4,yr:2026,label:'أبريل 2026',n:{ك:14,ع:21,ب:30,ج:21},
+    dims:{ك:[100,100,100,100,100,90,81.43,81.43],ع:[100,100,100,100,100,93.33,81.9,80.95],ب:[100,100,100,100,100,89.33,80,80],ج:[100,100,100,100,100,94.29,81.9,80]},
+    comp:{food:0,admin:0,doctor:0,nursing:0},res_n:null,res_d:null,cl_n:null,cl_d:null,rca_n:null,rca_d:null,nps_p:null,nps_d:null,nps_t:null}
+};
+
+/* ════ STATE ════ */
+let D={};
+let selM=null;
+let vis=new Set([0,1,2,3,4,5,6,7]);
+let actDepts=new Set(['ك','ع','ب','ج']);
+let rcType='run';
+let CH={};
+
+/* ════ STORAGE ════ */
+function save(){try{localStorage.setItem('psat5',JSON.stringify({D,ttl:document.getElementById('ttl').value,depts:[...actDepts]}))}catch(e){}}
+function load(){
+  try{
+    const s=localStorage.getItem('psat5');
+    if(s){const p=JSON.parse(s);D={...SEED,...(p.D||{})};if(p.ttl)document.getElementById('ttl').value=p.ttl;if(p.depts)actDepts=new Set(p.depts)}
+    else{D={...SEED}}
+  }catch(e){D={...SEED}}
+}
+
+/* ════ HELPERS ════ */
+const skeys=()=>Object.keys(D).sort((a,b)=>{const[ya,ma]=a.split('-').map(Number);const[yb,mb]=b.split('-').map(Number);return ya!==yb?ya-yb:ma-mb});
+function dimV(md,di,dept){
+  if(!md||!md.dims)return null;
+  if(dept){const a=md.dims[dept];return a?a[di]??null:null}
+  let ws=0,wt=0;
+  DEPTS.forEach(d=>{const n=(md.n||{})[d.k]||0;const a=md.dims[d.k];if(a&&n>0&&a[di]!=null){ws+=a[di]*n;wt+=n}});
+  return wt>0?ws/wt:null;
+}
+function deptAvg(md,dk){
+  if(!md||!md.dims)return null;
+  const a=md.dims[dk];if(!a)return null;
+  const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;
+}
+function overallAvg(md){
+  if(!md)return null;
+  let ws=0,wt=0;
+  DEPTS.forEach(d=>{const v=deptAvg(md,d.k);const n=(md.n||{})[d.k]||0;if(v!=null&&n>0){ws+=v*n;wt+=n}});
+  return wt>0?ws/wt:null;
+}
+function totalN(md){return md?Object.values(md.n||{}).reduce((s,v)=>s+v,0):0}
+function tlCol(v,t){if(v==null)return'#3D4F66';if(v>=t)return'#10B981';if(v>=t*.93)return'#F59E0B';return'#EF4444'}
+function tlTag(v,t){if(v==null)return['لا بيانات','#3D4F66','rgba(61,79,102,.2)'];if(v>=t)return['يحقق الهدف ✅','#10B981','rgba(16,185,129,.12)'];if(v>=t*.93)return['قريب ⚠','#F59E0B','rgba(245,158,11,.12)'];return['مشروع تحسين 🚨','#EF4444','rgba(239,68,68,.12)']}
+function tlAction(v,t,name){if(v==null||v>=t)return null;if(v>=t*.93)return{msg:`📌 راجع خطة التحسين لـ "${name}"`,red:false};return{msg:`🚨 افتح مشروع تحسين رسمي — "${name}" (فجوة: ${(t-v).toFixed(1)}%)`,red:true}}
+function trH(a,b){if(a==null||b==null)return'';const d=a-b;if(Math.abs(d)<0.05)return'<span style="color:#3D4F66">→ مستقر</span>';return d>0?`<span style="color:#10B981">↑ +${d.toFixed(1)}%</span>`:`<span style="color:#EF4444">↓ ${d.toFixed(1)}%</span>`}
+function killC(id){if(CH[id]){try{CH[id].destroy()}catch(e){}delete CH[id]}}
+function fillSels(){
+  const keys=skeys().reverse();
+  ['msel','dsel','csel','ksel'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const cur=el.value;el.innerHTML='';
+    if(!keys.length){el.innerHTML='<option value="">لا توجد بيانات</option>';return}
+    keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=D[k].label;el.appendChild(o)});
+    el.value=keys.includes(cur)?cur:keys[0];
+  });
+}
+
+/* ════ GUIDE ════ */
+function guide(h,p,steps,note=''){
+  return`<div class="guide"><div style="font-size:40px;margin-bottom:.6rem">💡</div><div class="guide-h">${h}</div><div class="guide-p">${p}</div><div class="guide-steps">${steps.map((s,i)=>`<div class="gs"><div class="gs-n">${i+1}</div><div>${s}</div></div>`).join('')}</div>${note?`<div class="guide-note">${note}</div>`:''}</div>`;
+}
+
+/* ════ TABS ════ */
+function go(id,btn){
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  if(btn)btn.classList.add('on');
+  const R={exec:rExec,monthly:rMonthly,dept:rDept,comp:rComp,kpi:rKPI,trends:rRC,entry:rEntry};
+  try{if(R[id])R[id]()}catch(e){console.error('Tab error',id,e)}
+}
+
+/* ════ FILTER ════ */
+function buildFilter(){
+  const c=document.getElementById('fpchk');if(!c)return;c.innerHTML='';
+  DIMS.forEach((d,i)=>{
+    const l=document.createElement('label');l.className='fc';
+    const ch=document.createElement('input');ch.type='checkbox';ch.checked=vis.has(i);
+    ch.onchange=()=>{vis[ch.checked?'add':'delete'](i);updFcnt();rMonthly()};
+    l.appendChild(ch);l.appendChild(document.createTextNode(' '+d.ico+' '+d.name));c.appendChild(l);
+  });
+  updFcnt();
+}
+function sAll(v){vis=v?new Set([0,1,2,3,4,5,6,7]):new Set();document.querySelectorAll('#fpchk input').forEach(c=>c.checked=v);updFcnt();rMonthly()}
+function updFcnt(){const el=document.getElementById('fcnt');if(el)el.textContent=`${vis.size}/8 مؤشرات`}
+function toggleFP(){const c=document.getElementById('fpcon');c.classList.toggle('on');document.getElementById('fpArr').textContent=c.classList.contains('on')?'▲':'▼'}
+
+/* ════ MONTHLY ════ */
+function rMonthly(){
+  fillSels();
+  const k=document.getElementById('msel').value;
+  const md=k?D[k]:null;
+  if(!md){
+    document.getElementById('mStats').innerHTML='';
+    document.getElementById('tlGrid').innerHTML=guide('الداشبورد الشهري','أضف شهراً وأدخل البيانات',['اذهب لتاب "✏️ إدخال البيانات"','أضف شهراً وأدخل الدرجات','احفظ وارجع هنا']);
+    return;
+  }
+  const ks=skeys();const ci=ks.indexOf(k);const pm=ci>0?D[ks[ci-1]]:null;
+  const ov=overallAvg(md);const pov=pm?overallAvg(pm):null;
+  const tot=totalN(md);
+  // header badges
+  document.getElementById('hdrM').textContent=D[k].label;
+  document.getElementById('hdrV').textContent=ov?ov.toFixed(1)+'%':'—';
+  document.getElementById('hdrV').style.color=ov?tlCol(ov,90):'var(--txt)';
+  // stats
+  const visList=[...vis];
+  const vals=visList.map(i=>({d:DIMS[i],v:dimV(md,i,null)})).filter(x=>x.v!=null);
+  const hi=vals.filter(x=>x.v>=x.d.tgt).length;
+  const mid=vals.filter(x=>x.v>=x.d.tgt*.93&&x.v<x.d.tgt).length;
+  const lo=vals.filter(x=>x.v<x.d.tgt*.93).length;
+  const bestD=DEPTS.map(d=>({d,v:deptAvg(md,d.k)||0})).sort((a,b)=>b.v-a.v)[0];
+  document.getElementById('mStats').innerHTML=`
+    <div class="stat"><div class="stat-v" style="color:var(--blue)">${tot}</div><div class="stat-l">إجمالي الاستبيانات</div></div>
+    <div class="stat"><div class="stat-v" style="color:${ov?tlCol(ov,90):'var(--sub)'}">${ov?ov.toFixed(1)+'%':'—'}</div><div class="stat-l">متوسط رضا المرضى${pm?'<br>'+trH(ov,pov):''}</div></div>
+    <div class="stat"><div class="stat-v" style="color:${bestD.d.hex};font-size:17px">${bestD.d.name}</div><div class="stat-l">الأعلى أداءً</div><div class="stat-s" style="color:${tlCol(bestD.v,90)}">${bestD.v.toFixed(1)}%</div></div>
+    <div class="stat"><div class="stat-v"><span style="color:#10B981">${hi}</span> <span style="color:var(--mut)">·</span> <span style="color:#F59E0B">${mid}</span> <span style="color:var(--mut)">·</span> <span style="color:#EF4444">${lo}</span></div><div class="stat-l">✅ يحقق · ⚠ قريب · 🚨 دون الهدف</div></div>`;
+  // alerts
+  const als=[];
+  if(ov>=95)als.push({t:'g',m:`✅ أداء استثنائي — متوسط الرضا ${ov.toFixed(1)}% يتجاوز الهدف`});
+  else if(ov>=90)als.push({t:'b',m:`ℹ الأداء ضمن النطاق المقبول — ${ov.toFixed(1)}%`});
+  else if(ov)als.push({t:'r',m:`⚠ متوسط الرضا ${ov.toFixed(1)}% دون هدف 90% — مطلوب خطة تحسين`});
+  if(lo>0)als.push({t:'a',m:`🚨 ${lo} مؤشرات دون الهدف — مطلوب فتح مشاريع تحسين رسمية`});
+  document.getElementById('mAlerts').innerHTML=als.map(a=>`<div class="al al-${a.t}">${a.m}</div>`).join('');
+  // bar chart
+  killC('barC');
+  if(vals.length){
+    const cols=vals.map(x=>tlCol(x.v,x.d.tgt));
+    CH.barC=new Chart(document.getElementById('barC'),{type:'bar',
+      data:{labels:vals.map(x=>x.d.ico+' '+x.d.name.slice(0,12)),datasets:[
+        {label:'الدرجة الموزونة',data:vals.map(x=>+x.v.toFixed(1)),backgroundColor:cols.map(c=>c+'20'),borderColor:cols,borderWidth:1.5,borderRadius:5},
+        {label:'الهدف',data:vals.map(x=>x.d.tgt),type:'line',borderColor:'#3D4F66',borderDash:[4,3],borderWidth:1.5,pointRadius:0,fill:false}
+      ]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'top',labels:{color:'#6A7F9E',font:{family:'Cairo',size:11},boxWidth:10}},tooltip:{rtl:true}},
+        scales:{x:{min:60,max:105,ticks:{callback:v=>v+'%',color:'#3D4F66',font:{family:'Cairo',size:10}},grid:{color:'rgba(255,255,255,.04)'}},
+                y:{ticks:{color:'#6A7F9E',font:{family:'Cairo',size:10}},grid:{display:false}}}}});
+  }
+  // donut
+  killC('donutC');
+  CH.donutC=new Chart(document.getElementById('donutC'),{type:'doughnut',
+    data:{labels:['يحقق','قريب','دون الهدف'],datasets:[{data:[hi,mid,lo],backgroundColor:['rgba(16,185,129,.35)','rgba(245,158,11,.35)','rgba(239,68,68,.35)'],borderColor:['#10B981','#F59E0B','#EF4444'],borderWidth:1.5}]},
+    options:{cutout:'60%',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#6A7F9E',font:{family:'Cairo',size:10},boxWidth:9}}}}});
+  // radar
+  killC('radarC');
+  CH.radarC=new Chart(document.getElementById('radarC'),{type:'radar',
+    data:{labels:DIMS.map(d=>d.ico),datasets:DEPTS.map(d=>({label:d.name,data:DIMS.map((_,i)=>dimV(md,i,d.k)||0),backgroundColor:d.hex+'15',borderColor:d.hex,borderWidth:1.5,pointRadius:3,pointBackgroundColor:d.hex}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{r:{min:60,max:105,ticks:{font:{family:'Cairo',size:8},callback:v=>v+'%',color:'#3D4F66',backdropColor:'transparent'},pointLabels:{font:{size:13}},grid:{color:'rgba(255,255,255,.06)'},angleLines:{color:'rgba(255,255,255,.06)'}}}}});
+  // traffic light cards
+  const tl=document.getElementById('tlGrid');tl.innerHTML='';
+  visList.forEach(i=>{
+    const d=DIMS[i];const v=dimV(md,i,null);const pv=pm?dimV(pm,i,null):null;
+    const col=tlCol(v,d.tgt);const [tagTxt,tagCol,tagBg]=tlTag(v,d.tgt);
+    const act=v!=null?tlAction(v,d.tgt,d.name):null;const gap=v!=null?v-d.tgt:null;
+    tl.innerHTML+=`<div class="tlc">
+      <div class="tlc-bar" style="background:${col}"></div>
+      <div class="tlc-ico">${d.ico}</div>
+      <div class="tlc-kpi">${d.kpi}</div>
+      <div class="tlc-name">${d.name}</div>
+      <div class="tlc-val" style="color:${col}">${v!=null?v.toFixed(1)+'%':'—'}</div>
+      <div class="tlc-prog"><div class="tlc-fill" style="width:${v!=null?Math.min(100,v):0}%;background:${col}"></div></div>
+      <div class="tlc-foot">
+        <span class="tlc-tag" style="background:${tagBg};color:${tagCol}">${tagTxt}</span>
+        ${gap!=null?`<span class="tlc-gap" style="color:${gap>=0?'#10B981':'#EF4444'}">${gap>=0?'+':''}${gap.toFixed(1)}%</span>`:''}
+      </div>
+      ${pv!=null?`<div style="font-size:10px;margin-top:3px">${trH(v||0,pv)} vs ${D[ks[ci-1]].label}</div>`:''}
+      ${act?`<div class="tlc-action" style="background:${act.red?'rgba(239,68,68,.1)':'rgba(245,158,11,.1)'};color:${act.red?'#EF4444':'#F59E0B'};border:1px solid ${act.red?'rgba(239,68,68,.2)':'rgba(245,158,11,.2)'}">${act.msg}</div>`:''}
+    </div>`;
+  });
+}
+
+/* ════ EXEC ════ */
+function rExec(){
+  fillSels();
+  const ks=skeys();
+  if(!ks.length){document.getElementById('execW').innerHTML=guide('لوحة القيادة','أدخل بيانات شهر واحد وستُولَّد اللوحة تلقائياً',['اذهب لتاب "✏️ إدخال البيانات"','أضف شهراً وأدخل الدرجات','احفظ وارجع هنا'],'💡 بيانات مارس وأبريل 2026 محملة مسبقاً — انقر التاب مباشرة');return}
+  const k=ks[ks.length-1];const md=D[k];const pk=ks.length>1?ks[ks.length-2]:null;const pmd=pk?D[pk]:null;
+  const ov=overallAvg(md)||0;const pov=pmd?overallAvg(pmd):null;const tot=totalN(md);
+  const dranked=DEPTS.map(d=>({d,v:deptAvg(md,d.k)||0})).sort((a,b)=>b.v-a.v);
+  const dsorted=DIMS.map(d=>({d,v:dimV(md,d.id,null)||0}));
+  const worst=dsorted.slice().sort((a,b)=>a.v-b.v)[0];
+  const comp=md.comp||{};const totC=Object.values(comp).reduce((s,v)=>s+(v||0),0);
+  const c100=tot>0?totC/tot*100:null;const nps=md.nps_t?((md.nps_p||0)-(md.nps_d||0))/md.nps_t*100:null;
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  const ins=[];
+  if(ov>=95)ins.push({i:'🏆',t:`أداء استثنائي — المؤشر الشامل ${ov.toFixed(1)}% يتجاوز الهدف`});
+  else if(ov>=90)ins.push({i:'✅',t:`أداء جيد — ${ov.toFixed(1)}% ضمن النطاق المقبول للاعتماد`});
+  else ins.push({i:'🚨',t:`المؤشر ${ov.toFixed(1)}% دون هدف 90% — مطلوب مشروع تحسين عاجل`});
+  if(worst.v<worst.d.tgt*.93)ins.push({i:'🎯',t:`${worst.d.ico} الأدنى أداءً: "${worst.d.name}" (${worst.v.toFixed(1)}%) — تدخل فوري`});
+  if(pov!=null)ins.push({i:ov>pov?'📈':'📉',t:`${ov>pov?'تحسن':'انخفاض'} ${Math.abs(ov-pov).toFixed(1)}% مقارنة بـ ${D[pk].label}`});
+  ins.push({i:'🏅',t:`${dranked[0].d.name} الأعلى (${dranked[0].v.toFixed(1)}%) · ${dranked[3].d.name} الأدنى (${dranked[3].v.toFixed(1)}%)`});
+  let h=`<div class="hero">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+      <div style="display:flex;align-items:center;gap:18px">
+        <div class="hero-circle" style="border-color:${tlCol(ov,90)}44;background:${tlCol(ov,90)}08">
+          <div class="hero-sv" style="color:${tlCol(ov,90)}">${ov.toFixed(1)}%</div><div class="hero-sl">الرضا الكلي</div>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:700;color:var(--txt);margin-bottom:4px">مؤشر تجربة المريض الشامل</div>
+          <div style="font-size:12px;color:var(--sub);margin-bottom:6px">${D[k].label} · ${tot} استبيان · 4 أقسام</div>
+          ${pov!=null?`<div style="font-size:13px;font-weight:700;color:${ov>pov?'#10B981':'#EF4444'}">${ov>pov?'↑ تحسن':'↓ انخفاض'} ${Math.abs(ov-pov).toFixed(1)}% vs ${D[pk].label}</div>`:
+          '<div style="font-size:11px;color:var(--mut)">أول شهر مسجَّل</div>'}
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:1rem;min-width:170px">
+        <div style="font-size:9px;color:var(--sub);font-weight:700;margin-bottom:.5rem;letter-spacing:.04em;text-transform:uppercase">ترتيب الأقسام</div>
+        ${dranked.map((x,i)=>`<div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;font-size:11.5px"><span>${medals[i]}</span><span style="color:${x.d.hex};font-weight:700;flex:1">${x.d.name.replace('قسم ','')}</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${tlCol(x.v,90)}">${x.v.toFixed(1)}%</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="hero-kpis">
+      <div class="hero-k"><div class="hero-kv">${tot}</div><div class="hero-kl">إجمالي الاستبيانات</div></div>
+      <div class="hero-k"><div class="hero-kv" style="color:${tlCol(ov,90)}">${ov.toFixed(1)}%</div><div class="hero-kl">متوسط الرضا الشامل</div></div>
+      <div class="hero-k"><div class="hero-kv" style="color:${totC>0?'#EF4444':'#10B981'}">${totC}</div><div class="hero-kl">إجمالي الشكاوى${c100?'<br>'+c100.toFixed(1)+'/100':''}</div></div>
+      <div class="hero-k"><div class="hero-kv" style="color:#8B5CF6">${nps!=null?nps.toFixed(0):'—'}</div><div class="hero-kl">NPS مؤشر الترقية</div></div>
+      <div class="hero-k"><div class="hero-kv">${worst.d.ico} ${worst.v.toFixed(0)}%</div><div class="hero-kl">أدنى بُعد أداءً</div></div>
+    </div>
+    <div class="insight"><div class="insight-t">💡 تحليل استراتيجي مُولَّد تلقائياً — ${D[k].label}</div>${ins.map(x=>`<div class="insight-i"><span>${x.i}</span><span>${x.t}</span></div>`).join('')}</div>
+  </div>
+  <div class="ct" style="margin-bottom:.8rem">ترتيب أداء الأقسام</div>
+  <div class="drank">`;
+  dranked.forEach((x,i)=>{const dep=x.d;h+=`<div class="dr">
+    <div class="dr-top"><div><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span style="font-size:18px">${medals[i]}</span><div style="font-size:13px;font-weight:700;color:${dep.hex}">${dep.name}</div></div><div style="font-size:10px;color:var(--sub)">${md.n[dep.k]||0} استبيان</div></div>
+    <div><div class="dr-score" style="color:${tlCol(x.v,90)}">${x.v.toFixed(1)}%</div><span class="badge ${x.v>=90?'bg':x.v>=85?'ba':'br'}">${x.v>=90?'يحقق الهدف':x.v>=85?'قريب':'دون الهدف'}</span></div></div>
+    <div class="dr-bars">${DIMS.map(d=>{const v=md.dims[dep.k]?.[d.id]||0;return`<div class="dr-row"><div class="dr-lbl">${d.ico} ${d.name.slice(0,7)}..</div><div class="dr-track"><div class="dr-fill" style="width:${v}%;background:${dep.hex}"></div></div><div class="dr-pct" style="color:${tlCol(v,d.tgt)}">${v.toFixed(0)}%</div></div>`}).join('')}</div>
+  </div>`});
+  h+='</div>';
+  document.getElementById('execW').innerHTML=h;
+}
+
+/* ════ DEPT ════ */
+function buildChips(){
+  const c=document.getElementById('dchips');if(!c)return;c.innerHTML='';
+  DEPTS.forEach(d=>{const ch=document.createElement('div');ch.className='chip';
+    if(actDepts.has(d.k)){ch.style.borderColor=d.hex;ch.style.color=d.hex;ch.style.background=d.bg}
+    ch.textContent=d.name;ch.onclick=()=>{actDepts[actDepts.has(d.k)?'delete':'add'](d.k);save();buildChips();rDept()};
+    c.appendChild(ch)});
+}
+function rDept(){
+  fillSels();buildChips();
+  const k=document.getElementById('dsel').value;const md=k?D[k]:null;
+  if(!md){document.getElementById('deptW').innerHTML=guide('مقارنة الأقسام','أدخل بيانات شهر لرؤية المقارنة التفصيلية',['اذهب لتاب "✏️ إدخال البيانات"','أدخل الدرجات لكل قسم','احفظ وارجع هنا']);return}
+  const depts=DEPTS.filter(d=>actDepts.has(d.k));
+  if(!depts.length){document.getElementById('deptW').innerHTML=guide('فعّل الأقسام','استخدم الأزرار أعلاه لتفعيل الأقسام',['اضغط على اسم أي قسم لتفعيله']);return}
+  const scores=depts.map(d=>({d,v:deptAvg(md,d.k)||0})).sort((a,b)=>b.v-a.v);
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  let h=`<div class="stats" style="margin-bottom:1.2rem">
+    <div class="stat"><div class="stat-v" style="color:#10B981">${(overallAvg(md)||0).toFixed(1)}%</div><div class="stat-l">المتوسط الشامل</div></div>
+    <div class="stat"><div class="stat-v" style="color:#3B82F6">${totalN(md)}</div><div class="stat-l">إجمالي الاستبيانات</div></div>
+    <div class="stat"><div class="stat-v" style="color:${scores[0].d.hex};font-size:17px">${scores[0].d.name}</div><div class="stat-l">الأعلى أداءً · ${scores[0].v.toFixed(1)}%</div></div>
+    <div class="stat"><div class="stat-v" style="color:${scores[scores.length-1].d.hex};font-size:17px">${scores[scores.length-1].d.name}</div><div class="stat-l">الأدنى أداءً · ${scores[scores.length-1].v.toFixed(1)}%</div></div>
+  </div>
+  <div class="drank">`;
+  scores.forEach((x,i)=>{const dep=x.d;h+=`<div class="dr"><div class="dr-top"><div><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span style="font-size:18px">${medals[i]||i+1}</span><div style="font-size:13px;font-weight:700;color:${dep.hex}">${dep.name}</div></div><div style="font-size:10px;color:var(--sub)">${(md.n||{})[dep.k]||0} استبيان</div></div><div class="dr-score" style="color:${tlCol(x.v,90)}">${x.v.toFixed(1)}%</div></div><div class="dr-bars">${DIMS.map(d=>{const v=(md.dims[dep.k]||[])[d.id]||0;return`<div class="dr-row"><div class="dr-lbl">${d.ico} ${d.name.slice(0,7)}..</div><div class="dr-track"><div class="dr-fill" style="width:${v}%;background:${dep.hex}"></div></div><div class="dr-pct" style="color:${tlCol(v,d.tgt)}">${v.toFixed(0)}%</div></div>`}).join('')}</div></div>`});
+  h+=`</div><div class="g2">
+    <div class="card"><div class="ct">مقارنة الأقسام — الأبعاد الثمانية</div><div style="position:relative;height:280px"><canvas id="dcBar"></canvas></div></div>
+    <div class="card"><div class="ct">خريطة الأداء الراداري</div><div style="position:relative;height:280px"><canvas id="dcRad"></canvas></div>
+  </div></div>
+  <div class="card" style="margin-bottom:0"><div class="ct">مصفوفة الأداء — Heatmap الأقسام × الأبعاد</div><div style="overflow-x:auto;margin-top:.5rem"><table class="htbl"><thead><tr><th>البُعد</th>${depts.map(d=>`<th style="color:${d.hex}">${d.name}</th>`).join('')}<th>المتوسط</th></tr></thead><tbody>${DIMS.map(d=>{const avg=dimV(md,d.id,null)||0;return`<tr><td>${d.ico} ${d.name}</td>${depts.map(dep=>{const v=(md.dims[dep.k]||[])[d.id]||0;const c=tlCol(v,d.tgt);return`<td style="background:${c}18;color:${c}">${v.toFixed(0)}%</td>`}).join('')}<td style="background:${tlCol(avg,d.tgt)}18;color:${tlCol(avg,d.tgt)};font-weight:700">${avg.toFixed(1)}%</td></tr>`}).join('')}</tbody></table></div></div>`;
+  document.getElementById('deptW').innerHTML=h;
+  setTimeout(()=>{
+    killC('dcBar');killC('dcRad');
+    const eB=document.getElementById('dcBar');const eR=document.getElementById('dcRad');
+    if(eB)CH.dcBar=new Chart(eB,{type:'bar',data:{labels:DIMS.map(d=>d.name.slice(0,12)),datasets:depts.map(d=>({label:d.name,data:DIMS.map(dim=>dimV(md,dim.id,d.k)||0),backgroundColor:d.hex+'20',borderColor:d.hex,borderWidth:1.5,borderRadius:4}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#6A7F9E',font:{family:'Cairo',size:10},boxWidth:10}}},scales:{x:{ticks:{color:'#3D4F66',font:{family:'Cairo',size:9}},grid:{color:'rgba(255,255,255,.04)'}},y:{min:60,max:105,ticks:{callback:v=>v+'%',color:'#3D4F66',font:{family:'Cairo',size:9}},grid:{color:'rgba(255,255,255,.04)'}}}}});
+    if(eR)CH.dcRad=new Chart(eR,{type:'radar',data:{labels:DIMS.map(d=>d.ico),datasets:depts.map(d=>({label:d.name,data:DIMS.map(dim=>dimV(md,dim.id,d.k)||0),backgroundColor:d.hex+'15',borderColor:d.hex,borderWidth:1.5,pointBackgroundColor:d.hex,pointRadius:4}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#6A7F9E',font:{family:'Cairo',size:10},boxWidth:10}}},scales:{r:{min:60,max:105,ticks:{font:{family:'Cairo',size:8},callback:v=>v+'%',color:'#3D4F66',backdropColor:'transparent'},pointLabels:{font:{size:13}},grid:{color:'rgba(255,255,255,.06)'},angleLines:{color:'rgba(255,255,255,.06)'}}}}});
+  },50);
+}
+
+/* ════ COMPLAINTS ════ */
+function rComp(){
+  fillSels();
+  const k=document.getElementById('csel').value;const md=k?D[k]:null;
+  if(!md){document.getElementById('compW').innerHTML=guide('الشكاوى والجودة','أدخل بيانات شهر لعرض تحليل الشكاوى ومؤشر NPS',['اذهب لتاب "✏️ إدخال البيانات"','أدخل بيانات الشكاوى في القسم الثالث','أدخل بيانات NPS','احفظ وارجع هنا']);return}
+  const comp=md.comp||{};const tot=totalN(md);
+  const totC=Object.values(comp).reduce((s,v)=>s+(v||0),0);
+  const c100=tot>0?totC/tot*100:null;
+  const res=md.res_n&&md.res_d?md.res_n/md.res_d*100:null;
+  const cl=md.cl_n&&md.cl_d?md.cl_n/md.cl_d*100:null;
+  const rca=md.rca_n&&md.rca_d?md.rca_n/md.rca_d*100:null;
+  const nps=md.nps_t?((md.nps_p||0)-(md.nps_d||0))/md.nps_t*100:null;
+  let h=`<div class="stats" style="grid-template-columns:repeat(5,1fr);margin-bottom:1.2rem">
+    <div class="stat"><div class="stat-v" style="color:${totC>0?'#EF4444':'#10B981'}">${totC}</div><div class="stat-l">إجمالي الشكاوى</div></div>
+    <div class="stat"><div class="stat-v" style="font-size:20px;color:${c100==null?'var(--sub)':c100>2?'#EF4444':c100>1?'#F59E0B':'#10B981'}">${c100!=null?c100.toFixed(2):'—'}</div><div class="stat-l">شكوى / 100 مريض<br><span style="font-size:9px">الهدف: &lt;2</span></div></div>
+    <div class="stat"><div class="stat-v" style="font-size:20px;color:${res?tlCol(res,90):'var(--sub)'}">${res?res.toFixed(1)+'%':'—'}</div><div class="stat-l">معدل استجابة الشكاوى</div></div>
+    <div class="stat"><div class="stat-v" style="font-size:20px;color:${cl?tlCol(cl,90):'var(--sub)'}">${cl?cl.toFixed(1)+'%':'—'}</div><div class="stat-l">معدل إغلاق الشكاوى</div></div>
+    <div class="stat"><div class="stat-v" style="font-size:20px;color:${rca?tlCol(rca,80):'var(--sub)'}">${rca?rca.toFixed(1)+'%':'—'}</div><div class="stat-l">معدل تطبيق RCA</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">تصنيف الشكاوى حسب المحور</div>
+      ${totC===0?`<div style="text-align:center;padding:2rem;color:#10B981;font-size:14px;font-weight:700;background:rgba(16,185,129,.08);border-radius:10px;border:1px solid rgba(16,185,129,.2)">✅ لا توجد شكاوى مسجّلة<br><span style="font-size:11px;font-weight:400;color:var(--sub);display:block;margin-top:4px">مؤشر إيجابي يعكس رضا عالياً</span></div>`:
+      `<div>${CCATS.map(c=>{const v=comp[c.k]||0;const pp=totC>0?v/totC*100:0;return`<div class="crow"><span style="font-size:20px">${c.ico}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--sub)">${c.l}</span><span style="font-weight:700;font-family:'JetBrains Mono',monospace">${v}</span></div><div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden"><div style="width:${pp}%;height:100%;border-radius:3px;background:#EF4444"></div></div></div></div>`}).join('')}</div>`}
+    </div>
+    <div class="card"><div class="ct">NPS — مؤشر الترقية الصافي</div>
+      <div style="text-align:center;padding:1.25rem 0">
+        ${md.nps_t?`<div class="nps-big" style="color:${nps>=50?'#10B981':nps>=0?'#F59E0B':'#EF4444'}">${nps!=null?nps.toFixed(0):'—'}</div>
+        <div style="font-size:12px;color:var(--sub);margin:6px 0">${nps>=50?'ممتاز — عملاء مخلصون':nps>=0?'مقبول — مجال للتحسين':'⚠ سلبي — تدخل عاجل'}</div>
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:.75rem;font-size:11px">
+          <div style="text-align:center;background:rgba(16,185,129,.1);padding:.5rem .75rem;border-radius:8px;border:1px solid rgba(16,185,129,.2)"><div style="font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;color:#10B981">${md.nps_p||0}</div><div style="color:var(--sub)">مروّجون</div></div>
+          <div style="text-align:center;background:rgba(255,255,255,.04);padding:.5rem .75rem;border-radius:8px;border:1px solid var(--brd)"><div style="font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace">${md.nps_t-(md.nps_p||0)-(md.nps_d||0)}</div><div style="color:var(--sub)">محايدون</div></div>
+          <div style="text-align:center;background:rgba(239,68,68,.1);padding:.5rem .75rem;border-radius:8px;border:1px solid rgba(239,68,68,.2)"><div style="font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;color:#EF4444">${md.nps_d||0}</div><div style="color:var(--sub)">منتقدون</div></div>
+        </div>`:guide('بيانات NPS','أدخل بيانات NPS في نموذج الإدخال',['اذهب لتاب "✏️ إدخال البيانات"','أدخل عدد المروّجين والمنتقدين والإجمالي'])}
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('compW').innerHTML=h;
+}
+
+/* ════ KPI CARDS ════ */
+function rKPI(){
+  fillSels();
+  const k=document.getElementById('ksel').value;const md=k?D[k]:null;
+  if(!md){document.getElementById('kpiW').innerHTML=guide('كروت المؤشرات','أدخل بيانات شهر لعرض الكروت التفصيلية',['اذهب لتاب "✏️ إدخال البيانات"','أدخل الدرجات','احفظ وارجع هنا']);return}
+  const dept=document.getElementById('kdept').value;
+  const ks=skeys();const ci=ks.indexOf(k);const pm=ci>0?D[ks[ci-1]]:null;
+  const g=document.getElementById('kpiW');g.innerHTML='';
+  DIMS.forEach(d=>{
+    const v=dimV(md,d.id,dept==='all'?null:dept);const pv=pm?dimV(pm,d.id,dept==='all'?null:dept):null;
+    const col=tlCol(v,d.tgt);const gap=v!=null?v-d.tgt:null;const [tagT,tagC,tagB]=tlTag(v,d.tgt);
+    const act=v!=null?tlAction(v,d.tgt,d.name):null;
+    g.innerHTML+=`<div class="kpc">
+      <div class="kpc-stripe" style="background:${col}"></div>
+      <div class="kpc-body">
+        <div class="kpc-row1">
+          <div style="font-size:26px;flex-shrink:0">${d.ico}</div>
+          <div style="flex:1"><div class="kpc-kpiname">${d.kpi}</div><div class="kpc-dim">${d.name}</div></div>
+          <div style="text-align:center;background:var(--card2);border:1px solid var(--brd);border-radius:8px;padding:5px 10px;flex-shrink:0">
+            <div style="font-size:8px;color:var(--mut)">الهدف</div>
+            <div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;color:#F59E0B">${d.tgt}%</div>
+          </div>
+        </div>
+        <div class="kpc-nums">
+          <div class="kpc-nb"><div class="kpc-nv" style="color:${col}">${v!=null?v.toFixed(1)+'%':'—'}</div><div class="kpc-nl">المتوسط الشامل</div></div>
+          ${DEPTS.slice(0,2).map(dep=>{const dv=dimV(md,d.id,dep.k);return`<div class="kpc-nb"><div class="kpc-nv" style="color:${dv!=null?tlCol(dv,d.tgt):'var(--sub)'}">${dv!=null?dv.toFixed(0)+'%':'—'}</div><div class="kpc-nl">${dep.name.replace('قسم ','')}</div></div>`}).join('')}
+          <div class="kpc-nb"><div class="kpc-nv" style="color:${gap!=null&&gap>=0?'#10B981':'#EF4444'}">${gap!=null?(gap>=0?'+':'')+gap.toFixed(1)+'%':'—'}</div><div class="kpc-nl">فجوة الهدف</div></div>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:8px"><div style="width:${v!=null?Math.min(100,v):0}%;height:100%;border-radius:2px;background:${col}"></div></div>
+        <div class="kpc-depts">${DEPTS.map(dep=>{const dv=dimV(md,d.id,dep.k);return`<div class="kpc-d"><div class="kpc-dl">${dep.name.replace('قسم ','')}</div><div class="kpc-dv" style="color:${dv!=null?tlCol(dv,d.tgt):'var(--sub)'}">${dv!=null?dv.toFixed(0)+'%':'—'}</div></div>`}).join('')}
+        </div>
+      </div>
+      ${act?`<div class="kpc-action" style="background:${act.red?'rgba(239,68,68,.1)':'rgba(245,158,11,.1)'};color:${act.red?'#EF4444':'#F59E0B'};border:1px solid ${act.red?'rgba(239,68,68,.2)':'rgba(245,158,11,.2)'}">${act.msg}</div>`:''}
+      <div class="kpc-foot"><span>${d.ico}</span><span>${pv!=null?trH(v||0,pv):'لا يوجد شهر سابق'}</span><span class="badge ${v!=null&&v>=d.tgt?'bg':v!=null&&v>=d.tgt*.93?'ba':'br'}" style="margin-right:auto">${tagT}</span></div>
+    </div>`;
+  });
+}
+
+/* ════ RUN/CTRL ════ */
+function buildRCSel(){
+  const s=document.getElementById('rsel');if(!s)return;const cur=s.value;
+  s.innerHTML='<option value="all">— عرض الكل —</option>';
+  DIMS.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.ico+' '+d.name;s.appendChild(o)});
+  if(cur)s.value=cur;
+}
+function setRC(t){rcType=t;document.getElementById('btnRun').classList.toggle('on',t==='run');document.getElementById('btnCtrl').classList.toggle('on',t==='ctrl');rRC()}
+function rRC(){
+  buildRCSel();
+  const ks=skeys();
+  if(ks.length<2){document.getElementById('rcW').innerHTML=guide('التحليل الزمني','يحتاج شهرين على الأقل لرسم المنحنيات الإحصائية',['اذهب لتاب "✏️ إدخال البيانات"','أضف شهراً ثانياً وأدخل بياناته','احفظ وارجع هنا'],'💡 بيانات مارس وأبريل 2026 كافية — انقر التاب مباشرة');return}
+  const selV=document.getElementById('rsel').value;
+  const toShow=selV==='all'?DIMS.map(d=>d.id):[parseInt(selV)];
+  Object.keys(CH).filter(k=>k.startsWith('rc_')).forEach(k=>killC(k));
+  let h='<div class="rcgrid">';
+  toShow.forEach(di=>{const d=DIMS[di];h+=`<div class="rcc"><div class="rcc-t">${d.ico} ${d.name} <span style="font-size:9px;color:var(--mut)">(هدف: ${d.tgt}%)</span></div><div style="position:relative;height:160px"><canvas id="rc_${di}"></canvas></div><div class="rc-stats" id="rcs_${di}"></div></div>`});
+  h+='</div>';
+  document.getElementById('rcW').innerHTML=h;
+  setTimeout(()=>{
+    toShow.forEach(di=>{
+      const d=DIMS[di];const vals=ks.map(k=>dimV(D[k],di,null));
+      const valid=vals.filter(v=>v!=null);if(!valid.length)return;
+      const mean=valid.reduce((s,v)=>s+v,0)/valid.length;
+      const sd=valid.length>1?Math.sqrt(valid.reduce((s,v)=>s+(v-mean)**2,0)/valid.length):0;
+      const ucl=Math.min(100,mean+3*sd);const lcl=Math.max(0,mean-3*sd);
+      const c=document.getElementById('rc_'+di);if(!c)return;
+      const ptC=vals.map(v=>{if(v==null)return'transparent';if(rcType==='ctrl'&&(v>ucl||v<lcl))return'#EF4444';return tlCol(v,d.tgt)});
+      const ds=[
+        {label:'الأداء',data:vals,borderColor:'#3B82F6',backgroundColor:ptC,borderWidth:2,pointBackgroundColor:ptC,pointRadius:5,fill:false,tension:.3,spanGaps:false},
+        {label:'المتوسط',data:ks.map(()=>mean),borderColor:'#10B981',borderWidth:1.5,borderDash:[5,3],pointRadius:0,fill:false}
+      ];
+      if(rcType==='ctrl'){ds.push({label:'UCL',data:ks.map(()=>ucl),borderColor:'#EF4444',borderWidth:1,borderDash:[4,3],pointRadius:0,fill:false});ds.push({label:'LCL',data:ks.map(()=>lcl),borderColor:'#F59E0B',borderWidth:1,borderDash:[4,3],pointRadius:0,fill:false})}
+      ds.push({label:'الهدف '+d.tgt+'%',data:ks.map(()=>d.tgt),borderColor:'#3D4F66',borderWidth:1,borderDash:[2,4],pointRadius:0,fill:false});
+      CH['rc_'+di]=new Chart(c,{type:'line',data:{labels:ks.map(k=>D[k].label),datasets:ds},
+        options:{responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`}}},
+          scales:{x:{ticks:{font:{family:'Cairo',size:9},maxRotation:45,color:'#3D4F66'},grid:{color:'rgba(255,255,255,.04)'}},
+                  y:{min:Math.max(50,lcl-5),max:105,ticks:{callback:v=>v+'%',font:{family:'Cairo',size:9},color:'#3D4F66'},grid:{color:'rgba(255,255,255,.04)'}}}}});
+      const rs=document.getElementById('rcs_'+di);if(rs)rs.innerHTML=`
+        <div class="rcs"><div class="rcv">${mean.toFixed(1)}%</div><div class="rcl">المتوسط</div></div>
+        <div class="rcs"><div class="rcv">${sd.toFixed(2)}</div><div class="rcl">σ انحراف</div></div>
+        ${rcType==='ctrl'?`<div class="rcs"><div class="rcv" style="color:#EF4444">${ucl.toFixed(1)}%</div><div class="rcl">UCL</div></div><div class="rcs"><div class="rcv" style="color:#F59E0B">${lcl.toFixed(1)}%</div><div class="rcl">LCL</div></div>`:
+        `<div class="rcs"><div class="rcv">${Math.min(...valid).toFixed(1)}%</div><div class="rcl">أدنى</div></div><div class="rcs"><div class="rcv">${Math.max(...valid).toFixed(1)}%</div><div class="rcl">أعلى</div></div>`}`;
+    });
+  },80);
+}
+
+/* ════ ENTRY ════ */
+function rEntry(){buildML();if(selM)loadForm(selM)}
+function buildML(){
+  const ml=document.getElementById('mlist');if(!ml)return;ml.innerHTML='';
+  const ks=skeys().reverse();
+  if(!ks.length){ml.innerHTML='<div style="color:var(--sub);font-size:12px;text-align:center;padding:1rem">لا توجد أشهر — أضف شهراً</div>';return}
+  ks.forEach(k=>{
+    const m=D[k];const has=m.dims&&Object.values(m.dims).some(a=>a&&a.some(v=>v!=null));
+    const div=document.createElement('div');div.className='mi'+(k===selM?' on':'');
+    div.innerHTML=`<div style="display:flex;align-items:center;gap:5px"><span>${m.label}</span>${has?'<span style="font-size:9px;background:rgba(16,185,129,.15);color:#10B981;padding:1px 5px;border-radius:3px">✓ مُدخَل</span>':''}</div><button class="mi-del" onclick="event.stopPropagation();delM('${k}')">✕</button>`;
+    div.onclick=()=>selMo(k);ml.appendChild(div);
+  });
+}
+function selMo(k){selM=k;buildML();loadForm(k)}
+function loadForm(k){
+  const m=D[k];if(!m)return;
+  document.getElementById('farea').innerHTML=`
+  <div class="fhdr">
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;color:var(--txt)">${m.label}</span>
+    <span style="font-size:9px;padding:2px 7px;border-radius:4px;font-weight:700;background:var(--bluebg);color:var(--blue)">${Object.keys(m.dims||{}).length>0?'✏ تعديل':'+ إدخال جديد'}</span></div>
+    <div style="display:flex;gap:6px"><button class="btn btns" onclick="clearDE()">مسح</button><button class="btn btnp btns" onclick="saveDE()">💾 حفظ</button></div>
+  </div>
+  <div class="fscr">
+    <div class="fsec"><div class="fstitle">📊 عدد الاستبيانات لكل قسم</div>
+      <div style="display:flex;gap:14px;padding:.75rem 1rem;flex-wrap:wrap;align-items:center">
+        ${DEPTS.map(d=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:${d.hex}">${d.name}: <input class="di" type="number" id="dc_${d.k}" value="${m.n?.[d.k]||''}" min="0" placeholder="0" style="width:58px"></div>`).join('')}
+      </div>
+    </div>
+    <div class="fsec"><div class="fstitle">📐 الأبعاد الثمانية — الدرجة المئوية (0–100) لكل قسم</div>
+      <div style="overflow-x:auto;padding:.75rem">
+      <table class="dtbl"><thead><tr><th>البُعد / الهدف</th>${DEPTS.map(d=>`<th style="color:${d.hex}">${d.name.replace('قسم ','')}</th>`).join('')}</tr></thead>
+      <tbody>${DIMS.map(d=>`<tr><td>${d.ico} ${d.name} <span style="color:#F59E0B;font-size:9px">(≥${d.tgt}%)</span></td>${DEPTS.map(dep=>{const v=m.dims?.[dep.k]?.[d.id];return`<td><input class="di" type="number" id="d_${dep.k}_${d.id}" value="${v!=null?v:''}" min="0" max="100" step="0.01" placeholder="—"></td>`}).join('')}</tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+    <div class="fsec"><div class="fstitle">😤 الشكاوى والاستجابة</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:.75rem 1rem">
+        ${CCATS.map(c=>`<div><div style="font-size:10px;color:var(--sub);margin-bottom:3px">${c.ico} ${c.l}</div><input class="di" type="number" id="cp_${c.k}" value="${m.comp?.[c.k]||0}" min="0" style="width:80px"></div>`).join('')}
+        <div><div style="font-size:10px;color:var(--sub);margin-bottom:3px">⚙ معدل استجابة (بسط / مقام)</div><div style="display:flex;gap:4px"><input class="di" type="number" id="re_n" value="${m.res_n||''}" placeholder="بسط" style="width:60px"><input class="di" type="number" id="re_d" value="${m.res_d||''}" placeholder="مقام" style="width:60px"></div></div>
+        <div><div style="font-size:10px;color:var(--sub);margin-bottom:3px">🔒 معدل إغلاق (بسط / مقام)</div><div style="display:flex;gap:4px"><input class="di" type="number" id="cl_n" value="${m.cl_n||''}" placeholder="بسط" style="width:60px"><input class="di" type="number" id="cl_d" value="${m.cl_d||''}" placeholder="مقام" style="width:60px"></div></div>
+        <div><div style="font-size:10px;color:var(--sub);margin-bottom:3px">🔬 RCA (بسط / مقام)</div><div style="display:flex;gap:4px"><input class="di" type="number" id="rc_n" value="${m.rca_n||''}" placeholder="بسط" style="width:60px"><input class="di" type="number" id="rc_d" value="${m.rca_d||''}" placeholder="مقام" style="width:60px"></div></div>
+      </div>
+    </div>
+    <div class="fsec"><div class="fstitle">📣 NPS — مروّجون / محايدون / منتقدون</div>
+      <div style="display:flex;gap:14px;padding:.75rem 1rem;flex-wrap:wrap">
+        <div><div style="font-size:10px;color:#10B981;margin-bottom:3px;font-weight:600">🟢 مروّجون (9–10)</div><input class="di" type="number" id="np_p" value="${m.nps_p||''}" min="0" style="width:80px"></div>
+        <div><div style="font-size:10px;color:#EF4444;margin-bottom:3px;font-weight:600">🔴 منتقدون (0–6)</div><input class="di" type="number" id="np_d" value="${m.nps_d||''}" min="0" style="width:80px"></div>
+        <div><div style="font-size:10px;color:var(--sub);margin-bottom:3px;font-weight:600">📊 إجمالي المُجيبين</div><input class="di" type="number" id="np_t" value="${m.nps_t||''}" min="0" style="width:80px"></div>
+      </div>
+    </div>
+  </div>`;
+}
+function saveDE(){
+  if(!selM)return;const m=D[selM];
+  m.n={};DEPTS.forEach(d=>{const v=parseInt(document.getElementById('dc_'+d.k)?.value);m.n[d.k]=isNaN(v)?0:v});
+  m.dims={};DEPTS.forEach(d=>{m.dims[d.k]=DIMS.map(dim=>{const v=parseFloat(document.getElementById(`d_${d.k}_${dim.id}`)?.value);return isNaN(v)?null:v})});
+  m.comp={};CCATS.forEach(c=>{const v=parseInt(document.getElementById('cp_'+c.k)?.value);m.comp[c.k]=isNaN(v)?0:v});
+  ['res','cl','rca','nps'].forEach(prefix=>{
+    if(prefix==='nps'){m.nps_p=parseInt(document.getElementById('np_p')?.value)||null;m.nps_d=parseInt(document.getElementById('np_d')?.value)||null;m.nps_t=parseInt(document.getElementById('np_t')?.value)||null}
+    else{m[prefix+'_n']=parseFloat(document.getElementById(prefix==='rca'?'rc_n':prefix+'_n')?.value)||null;m[prefix+'_d']=parseFloat(document.getElementById(prefix==='rca'?'rc_d':prefix+'_d')?.value)||null}
+  });
+  save();buildML();fillSels();
+  const btn=document.querySelector('.fhdr .btnp');if(btn){btn.textContent='✅ تم';setTimeout(()=>btn.textContent='💾 حفظ',1800)}
+}
+function clearDE(){
+  if(!selM)return;
+  DEPTS.forEach(d=>{const e=document.getElementById('dc_'+d.k);if(e)e.value='';DIMS.forEach(dim=>{const e2=document.getElementById(`d_${d.k}_${dim.id}`);if(e2)e2.value=''})});
+  CCATS.forEach(c=>{const e=document.getElementById('cp_'+c.k);if(e)e.value='0'});
+}
+function addM(){
+  const mo=parseInt(document.getElementById('nmmo').value);const yr=parseInt(document.getElementById('nmyr').value);const k=`${yr}-${mo}`;
+  if(!D[k])D[k]={mo,yr,label:MN[mo]+' '+yr,n:{},dims:{},comp:{food:0,admin:0,doctor:0,nursing:0},res_n:null,res_d:null,cl_n:null,cl_d:null,rca_n:null,rca_d:null,nps_p:null,nps_d:null,nps_t:null};
+  save();buildML();fillSels();selMo(k);
+}
+function delM(k){
+  if(!confirm('حذف '+( D[k]?.label||k)+'؟'))return;
+  delete D[k];save();
+  if(selM===k){selM=null;document.getElementById('farea').innerHTML='<div style="padding:3rem;text-align:center;color:var(--mut)">اختر شهراً</div>'}
+  buildML();fillSels();
+}
+
+/* ════ EXPORT ════ */
+function expJSON(){const b=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='psat_'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+function impJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{D={...SEED,...JSON.parse(e.target.result)};save();fillSels();rMonthly();alert('✅ تم الاستيراد')}catch{alert('❌ ملف غير صالح')}};r.readAsText(f)}
+function doPrint(){const pw=document.getElementById('printW');pw.innerHTML='';const chk=document.querySelectorAll('#expchk input');if(chk[0]?.checked)pw.innerHTML+=`<div>${document.getElementById('execW')?.innerHTML||''}</div>`;if(chk[1]?.checked)pw.innerHTML+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:1rem">${document.getElementById('tlGrid')?.innerHTML||''}</div>`;pw.style.display='block';window.print();setTimeout(()=>{pw.innerHTML='';pw.style.display='none'},1500)}
+
+/* ════ TITLE ════ */
+document.getElementById('ttl').addEventListener('blur',save);
+
+/* ════ INIT ════ */
+(function(){
+  load();
+  buildFilter();
+  buildChips();
+  buildRCSel();
+  fillSels();
+  const ks=skeys();
+  if(ks.length){
+    const lat=ks[ks.length-1];
+    ['msel','dsel','csel','ksel'].forEach(id=>{const el=document.getElementById(id);if(el&&el.options.length)el.value=lat});
+  }
+  rMonthly();
+})();
+</script>
+</body>
+</html>
